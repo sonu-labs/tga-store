@@ -227,6 +227,51 @@ let currentAccount = null;
 let currentCurrency =
   localStorage.getItem("tga_currency") || "USD";
 
+const SERVICE_DEFINITIONS = {
+  "telegram-server1": {
+    id:"telegram-server1", title:"Telegram Server 1", shortTitle:"Telegram 1", icon:"✈",
+    description:"Main Telegram account server with its own inventory, checkout, and order history.",
+    browseTitle:"Server 1 inventory", browseNote:"Stock and prices are read from the shared Server 1 catalogue. To purchase, open the bot and send /s1.",
+    botUrl:"https://t.me/TGAStore1Bot", actionText:"Open bot · /s1"
+  },
+  "telegram-server2": {
+    id:"telegram-server2", title:"Telegram Server 2", shortTitle:"Telegram 2", icon:"✈",
+    description:"Browse live country stock and buy a virtual number with the existing web checkout.",
+    browseTitle:"Live countries", browseNote:"Prices and stock are refreshed from the active number service.",
+    actionText:"Web checkout available", webCheckout:true
+  },
+  "telegram-server3": {
+    id:"telegram-server3", title:"Telegram Server 3", shortTitle:"Telegram 3", icon:"✈",
+    description:"Telegram account marketplace with live listings, filters, and its own order history.",
+    browseTitle:"Telegram market", browseNote:"Telegram Server 3 is the account marketplace. Open the bot and send /s3 to browse live listings; your orders stay separate here.",
+    botUrl:"https://t.me/TGAStore1Bot", actionText:"Open bot · /s3"
+  },
+  "whatsapp": {
+    id:"whatsapp", title:"WhatsApp OTP", shortTitle:"WhatsApp", icon:"WA",
+    description:"WhatsApp number rental with a dedicated catalogue and separate OTP history.",
+    browseTitle:"WhatsApp routes", browseNote:"Configured countries, operators, and prices are shown below. Live number availability is confirmed in Telegram.",
+    botUrl:"https://t.me/TGAStore1Bot?start=s3wa", actionText:"Open WhatsApp service"
+  },
+  "all-apps-otp": {
+    id:"all-apps-otp", title:"All Apps OTP", shortTitle:"All Apps OTP", icon:"OTP",
+    description:"One-time codes for popular apps, with its own active-session and completed-order history.",
+    browseTitle:"Apps catalogue", browseNote:"Cached routes are a guide; the Telegram bot loads the complete live app catalogue and confirms price before purchase.",
+    botUrl:"https://t.me/TGAStore1Bot", actionText:"Open bot · /allapp"
+  },
+  "social-media": {
+    id:"social-media", title:"Social Media Services", shortTitle:"Social Media", icon:"↗",
+    description:"Social promotion services with their own order status and history.",
+    browseTitle:"Social services", browseNote:"Available platforms and rates are managed from the Social Media panel.",
+    botUrl:"https://t.me/TGAStore1Bot?start=smm", actionText:"Open Social Media Services"
+  }
+};
+
+let currentServiceId = "";
+let currentServiceTab = "browse";
+let currentOrdersServiceId = "telegram-server1";
+let serviceCatalogCache = Object.create(null);
+let serviceOverviewCache = Object.create(null);
+
 
 /* ==================================================
    COUNTRY MASTER MAPPING
@@ -820,9 +865,6 @@ function applyDashboardData(result){
 
   updateBalance();
 
-  renderOrders(
-    result.orders || []
-  );
 }
 
 /* Synchronous first paint from the cache — no network, no flicker. */
@@ -861,8 +903,8 @@ function changeCurrency(currency){
 
   updatePurchasePrice();
 
-  if(dashboardData){
-    renderOrders(dashboardData.orders || []);
+  if(currentServiceId && currentServiceId === "telegram-server2"){
+    renderServiceCountries();
   }
 }
 
@@ -1049,6 +1091,9 @@ function updateBalance(){
     "rechargeBalance"
   ).textContent =
     formatMoney(balance);
+
+  const serviceBalance = document.getElementById("servicePageBalance");
+  if(serviceBalance) serviceBalance.textContent = formatMoney(balance);
 
   const selector =
     document.getElementById(
@@ -1502,6 +1547,10 @@ function renderAllCountries(){
           No live countries available.
         </div>
       `;
+  }
+
+  if(currentServiceId === "telegram-server2"){
+    renderServiceCountries();
   }
 }
 
@@ -2855,72 +2904,393 @@ async function initRechargePage(){
 }
 
 /* ==================================================
+   SERVICE HUB, DEDICATED PAGES & SEPARATE HISTORY
+================================================== */
+
+function updateServiceStatusBadge(serviceId, row){
+  const meta = SERVICE_DEFINITIONS[serviceId];
+  const status = document.getElementById("servicePageStatus");
+  const cardStatus = document.querySelector('[data-service-status="'+serviceId+'"]');
+  if(!meta) return;
+
+  let label = "View service";
+  let tone = "";
+  if(row){
+    const state = String(row.status || "").toLowerCase();
+    if(state === "maintenance" || row.enabled === false){ label = "Maintenance"; tone = "is-maintenance"; }
+    else if(state === "setup" || row.configured === false){ label = "Setup needed"; tone = "is-setup"; }
+    else if(Number(row.catalogCount || 0) > 0){ label = Number(row.catalogCount).toLocaleString()+" options"; tone = "is-online"; }
+    else { label = meta.webCheckout ? "Live countries" : (row.enabled === false ? "Maintenance" : "Open service"); tone = row.enabled === false ? "is-maintenance" : "is-online"; }
+  }else if(meta.webCheckout){
+    label = "Live countries";
+  }
+
+  if(cardStatus){
+    cardStatus.textContent = label;
+    cardStatus.classList.remove("is-online","is-maintenance","is-setup");
+    if(tone) cardStatus.classList.add(tone);
+  }
+  if(status && currentServiceId === serviceId){
+    status.textContent = label;
+    status.classList.remove("is-online","is-maintenance","is-setup");
+    if(tone) status.classList.add(tone);
+  }
+}
+
+function applyServiceOverview(data){
+  const rows = Array.isArray(data && data.services) ? data.services : [];
+  serviceOverviewCache = Object.create(null);
+  rows.forEach(function(row){
+    if(row && row.id) serviceOverviewCache[row.id] = row;
+  });
+  Object.keys(SERVICE_DEFINITIONS).forEach(function(id){
+    updateServiceStatusBadge(id, serviceOverviewCache[id] || null);
+  });
+}
+
+async function loadServiceOverview(){
+  if(!getSessionToken()) return;
+  try{
+    const { response, result } = await apiRequest("/api/services?action=overview&t="+Date.now(), { method:"GET", cache:"no-store" });
+    if(response.ok && result && result.success) applyServiceOverview(result);
+  }catch(error){
+    console.warn("Service overview:", error && error.message ? error.message : error);
+  }
+}
+
+function openService(serviceId, options){
+  const meta = SERVICE_DEFINITIONS[serviceId];
+  if(!meta) return;
+  const opts = options || {};
+  currentServiceId = serviceId;
+  currentServiceTab = opts.tab === "history" ? "history" : "browse";
+
+  const hero = document.querySelector(".service-page-hero");
+  const icon = document.getElementById("servicePageIcon");
+  const title = document.getElementById("servicePageTitle");
+  const description = document.getElementById("servicePageDescription");
+  const browseTitle = document.getElementById("serviceBrowseTitle");
+  const browseNote = document.getElementById("serviceBrowseNote");
+  const historyTitle = document.getElementById("serviceHistoryTitle");
+  const wallet = document.getElementById("servicePageBalance");
+  const action = document.getElementById("serviceBotLink");
+
+  if(hero) hero.dataset.service = serviceId;
+  if(icon) icon.textContent = meta.icon;
+  if(title) title.textContent = meta.title;
+  if(description) description.textContent = meta.description;
+  if(browseTitle) browseTitle.textContent = meta.browseTitle;
+  if(browseNote) browseNote.textContent = meta.browseNote;
+  if(historyTitle) historyTitle.textContent = meta.shortTitle+" History";
+  if(wallet){
+    const amount = Number(dashboardData && dashboardData.user && dashboardData.user.balance || 0);
+    wallet.textContent = dashboardData ? formatMoney(amount) : "—";
+  }
+  if(action){
+    if(meta.botUrl){
+      action.href = meta.botUrl;
+      action.textContent = meta.actionText+" ↗";
+      action.classList.remove("hidden");
+    }else{
+      action.classList.add("hidden");
+    }
+  }
+  updateServiceStatusBadge(serviceId, serviceOverviewCache[serviceId] || null);
+  document.title = meta.title+" · TGA Store";
+  openPage("service", { skipHistory:true });
+
+  if(opts.pushHistory !== false){
+    try{ history.pushState({ tgaStoreService:serviceId, tgaStoreTab:currentServiceTab }, "", location.href); }catch(e){}
+  }
+  showServiceTab(currentServiceTab, { skipHistory:true });
+  loadServiceCatalog(serviceId);
+}
+
+function showServiceTab(tab, options){
+  if(!currentServiceId) return;
+  const next = tab === "history" ? "history" : "browse";
+  currentServiceTab = next;
+  const browsePanel = document.getElementById("serviceBrowsePanel");
+  const historyPanel = document.getElementById("serviceHistoryPanel");
+  const browseTab = document.getElementById("serviceBrowseTab");
+  const historyTab = document.getElementById("serviceHistoryTab");
+  if(browsePanel) browsePanel.classList.toggle("hidden", next !== "browse");
+  if(historyPanel) historyPanel.classList.toggle("hidden", next !== "history");
+  if(browseTab){ browseTab.classList.toggle("active", next === "browse"); browseTab.setAttribute("aria-selected", next === "browse" ? "true" : "false"); }
+  if(historyTab){ historyTab.classList.toggle("active", next === "history"); historyTab.setAttribute("aria-selected", next === "history" ? "true" : "false"); }
+  if(options && options.skipHistory !== true){
+    try{
+      if(history.state && history.state.tgaStoreService === currentServiceId){
+        history.replaceState({ tgaStoreService:currentServiceId, tgaStoreTab:next }, "", location.href);
+      }
+    }catch(e){}
+  }
+  if(next === "history") loadActiveServiceHistory();
+  else if(currentServiceId === "telegram-server2") renderServiceCountries();
+}
+
+function filterServiceCountries(){
+  if(currentServiceId === "telegram-server2") renderServiceCountries();
+}
+
+function renderServiceCountries(){
+  if(currentServiceId !== "telegram-server2") return;
+  const grid = document.getElementById("serviceCatalogList");
+  const search = document.getElementById("serviceCountrySearch");
+  if(!grid) return;
+  grid.classList.add("country-grid");
+  const query = String(search && search.value || "").trim().toLowerCase();
+  const available = getUniqueCountries().filter(function(country){
+    const api = getCountryApiData(country[2]);
+    if(!api || getCountryQuantity(api) <= 0) return false;
+    if(!query) return true;
+    return String(country[0]).toLowerCase().includes(query) || String(country[2]).toLowerCase().includes(query) || String(country[3]).toLowerCase().includes(query);
+  });
+  renderCountryListLazy(grid, available);
+}
+
+function serviceEmptyMarkup(serviceId, message){
+  const meta = SERVICE_DEFINITIONS[serviceId] || {};
+  const icon = escapeHtml(meta.icon || "•");
+  const text = escapeHtml(message || "There are no catalogue items available right now.");
+  const link = meta.botUrl
+    ? '<a class="service-bot-link" href="'+escapeHtml(meta.botUrl)+'" target="_blank" rel="noopener">'+escapeHtml(meta.actionText || "Open in Telegram")+' ↗</a>'
+    : "";
+  return '<div class="service-empty-state"><span class="service-empty-icon">'+icon+'</span><b>No catalogue items to show here yet</b><small>'+text+'</small>'+link+'</div>';
+}
+
+function renderServiceCatalog(serviceId, data){
+  const meta = SERVICE_DEFINITIONS[serviceId];
+  const grid = document.getElementById("serviceCatalogList");
+  const search = document.getElementById("serviceCountrySearch");
+  if(!meta || !grid || currentServiceId !== serviceId) return;
+  grid.classList.remove("country-grid");
+  if(search) search.classList.toggle("hidden", serviceId !== "telegram-server2");
+
+  if(serviceId === "telegram-server2"){
+    if(search) search.classList.remove("hidden");
+    renderServiceCountries();
+    return;
+  }
+
+  const items = Array.isArray(data && data.items) ? data.items : [];
+  if(!items.length){
+    grid.innerHTML = serviceEmptyMarkup(serviceId, data && data.message || meta.browseNote);
+    return;
+  }
+
+  grid.innerHTML = items.map(function(item){
+    const name = item.name || item.country_name || item.country || item.service_name || item.service || "Service";
+    const subtitle = item.platform_name || item.category_name || (item.operator ? "Operator "+item.operator : (item.routes ? Number(item.routes)+" cached routes" : item.country_code || "Available option"));
+    let rate = "Check in Telegram";
+    if(serviceId === "telegram-server1" || serviceId === "whatsapp"){
+      const price = Number(item.price ?? item.sell_price_inr ?? item.price_inr ?? 0);
+      rate = price > 0 ? formatMoney(price) : "Price on selection";
+    }else if(serviceId === "social-media"){
+      const price = Number(item.price_per_1000 ?? item.price ?? 0);
+      rate = price > 0 ? formatMoney(price)+" / 1,000" : "Price on selection";
+    }else if(serviceId === "all-apps-otp"){
+      const price = Number(item.price ?? item.sell_price_inr ?? 0);
+      rate = price > 0 ? "From "+formatMoney(price) : (item.routes ? Number(item.routes)+" routes" : "OTP service");
+    }
+    const stock = item.stock ?? item.qty ?? item.count;
+    const extra = stock !== undefined && stock !== null && stock !== "" ? "Stock · "+Number(stock).toLocaleString() : subtitle;
+    const icon = item.icon || (serviceId === "whatsapp" ? "WA" : serviceId === "social-media" ? "↗" : meta.icon);
+    return '<article class="service-catalog-card">'+
+      '<div class="service-catalog-card-head"><span class="service-catalog-card-icon">'+escapeHtml(icon)+'</span><div><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(extra)+'</small></div></div>'+
+      '<div class="service-catalog-card-meta"><span>'+escapeHtml(subtitle)+'</span><b>'+escapeHtml(rate)+'</b></div>'+
+      '<a class="service-catalog-card-action" href="'+escapeHtml(meta.botUrl || "https://t.me/TGAStore1Bot")+'" target="_blank" rel="noopener">'+escapeHtml(meta.actionText || "Continue in Telegram")+' ↗</a>'+
+    '</article>';
+  }).join("");
+}
+
+async function loadServiceCatalog(serviceId){
+  const meta = SERVICE_DEFINITIONS[serviceId];
+  const grid = document.getElementById("serviceCatalogList");
+  if(!meta || !grid) return;
+
+  const cached = serviceCatalogCache[serviceId];
+  if(cached) renderServiceCatalog(serviceId, cached);
+  if(serviceId === "telegram-server2"){
+    const search = document.getElementById("serviceCountrySearch");
+    if(search) search.classList.remove("hidden");
+    if(!Object.keys(countriesData || {}).length){
+      grid.innerHTML = '<div class="service-empty-state"><span class="spinner"></span><b>Loading live countries…</b><small>Fetching current stock and pricing.</small></div>';
+    }
+    await loadCountries();
+    if(currentServiceId === serviceId) renderServiceCountries();
+    return;
+  }
+
+  if(!cached){
+    grid.innerHTML = '<div class="service-empty-state"><span class="spinner"></span><b>Loading catalogue…</b><small>Checking saved service catalogue.</small></div>';
+  }
+  try{
+    const url = "/api/services?action=catalog&service="+encodeURIComponent(serviceId)+"&t="+Date.now();
+    const { response, result } = await apiRequest(url, { method:"GET", cache:"no-store" });
+    if(!response.ok || !result || !result.success) throw new Error(result && result.message || "Could not load this service.");
+    serviceCatalogCache[serviceId] = result;
+    if(result.bot_url && meta.botUrl){
+      meta.botUrl = String(result.bot_url);
+      const action = document.getElementById("serviceBotLink");
+      if(action && currentServiceId === serviceId) action.href = meta.botUrl;
+    }
+    if(currentServiceId === serviceId) renderServiceCatalog(serviceId, result);
+    if(result.overview) {
+      serviceOverviewCache[serviceId] = result.overview;
+      updateServiceStatusBadge(serviceId, result.overview);
+    }
+  }catch(error){
+    console.warn("Service catalogue:", serviceId, error && error.message ? error.message : error);
+    if(currentServiceId === serviceId){
+      grid.innerHTML = serviceEmptyMarkup(serviceId, error && error.message || "Could not load the catalogue. Please try again later.");
+    }
+  }
+}
+
+async function requestServiceHistory(serviceId){
+  const url = "/api/service_history?service="+encodeURIComponent(serviceId)+"&limit=50&t="+Date.now();
+  const { response, result } = await apiRequest(url, { method:"GET", cache:"no-store" });
+  if(!response.ok || !result || !result.success) throw new Error(result && result.message || "Could not load service history.");
+  return Array.isArray(result.orders) ? result.orders : [];
+}
+
+function renderServiceHistory(orders, containerId, serviceId){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  const rows = Array.isArray(orders) ? orders : [];
+  currentOrders = rows;
+  if(!rows.length){
+    container.innerHTML = '<div class="service-empty-state"><span class="service-empty-icon">📦</span><b>No '+escapeHtml((SERVICE_DEFINITIONS[serviceId] || {}).shortTitle || "service")+' orders yet</b><small>Orders placed through this service will appear here. Other services have their own separate history.</small></div>';
+    return;
+  }
+  const social = serviceId === "social-media";
+  container.innerHTML = rows.map(function(order,index){
+    const status = String(order.status || order.delivery_status || "pending");
+    const statusClass = getStatusClass(status);
+    const date = formatDate(order.created_at || order.date || order.timestamp);
+    const price = Number(order.price ?? order.price_inr ?? 0);
+    const identifier = order.id || order._id || order.order_id || "";
+    const title = social
+      ? ((order.platform_emoji || "📱")+" "+(order.platform_name || "Social")+" · "+(order.service_name || "Service"))
+      : (order.country || order.country_name || "Order");
+    const appName = order.service || order.application || order.service_name || ((SERVICE_DEFINITIONS[serviceId] || {}).title || "Service");
+    const number = order.number || order.phone || "";
+    const code = order.otp || order.code || "";
+    const pass = order.pass || order.password || "";
+    const details = social
+      ? '<div class="order-detail"><b>Quantity:</b> '+escapeHtml(order.quantity ?? "—")+'<br><b>Status:</b> '+escapeHtml(status)+'<span class="service-order-link">Link: '+escapeHtml(order.link || "—")+'</span></div>'
+      : '<div class="order-detail">'+(appName ? '<b>App:</b> '+escapeHtml(appName)+'<br>' : '')+
+          (number ? '<b>Number:</b> '+escapeHtml(number)+'<br>' : '')+
+          '<b>Code:</b> <span id="orderOtp-'+index+'" class="'+(code ? 'code-val' : '')+'">'+escapeHtml(code || "Not received")+'</span><br>'+
+          (pass ? '<b>Password:</b> <span id="orderPass-'+index+'" class="code-val">'+escapeHtml(pass)+'</span><br>' : '')+
+          '<b>Date:</b> '+escapeHtml(date)+
+          '<div id="orderOtpArea-'+index+'" class="order-otp"></div>'+
+          (identifier ? '<small class="service-order-id">Order · '+escapeHtml(identifier)+'</small>' : '')+
+          '</div>';
+    const canRequestCode = serviceId === "telegram-server2" && Boolean(number) && order.can_request_otp === true;
+    return '<article class="order-card">'+
+      '<div style="flex:1;min-width:0">'+
+        '<div class="order-country">'+escapeHtml(title)+'</div>'+
+        (social ? '' : '<div class="service-order-app">'+escapeHtml(appName)+'</div>')+
+        details+
+        (canRequestCode ? '<button class="otp-btn" type="button" id="orderOtpBtn-'+index+'" onclick="getOrderOTP('+index+')">'+(code ? '↻ Get OTP Again' : 'Get OTP')+'</button>' : '')+
+      '</div>'+
+      '<div class="order-right"><div class="order-price">'+escapeHtml(formatMoney(price))+'</div><span id="orderStatus-'+index+'" class="status-pill '+statusClass+'">'+escapeHtml(status)+'</span></div>'+
+    '</article>';
+  }).join("");
+}
+
+async function loadServiceHistory(serviceId, containerId, summaryId){
+  const target = document.getElementById(containerId);
+  if(!target) return;
+  target.innerHTML = '<div class="loading">Loading '+escapeHtml((SERVICE_DEFINITIONS[serviceId] || {}).shortTitle || "service")+' history…</div>';
+  if(summaryId){
+    const summary = document.getElementById(summaryId);
+    if(summary) summary.textContent = "";
+  }
+  try{
+    const orders = await requestServiceHistory(serviceId);
+    renderServiceHistory(orders, containerId, serviceId);
+    if(summaryId){
+      const summary = document.getElementById(summaryId);
+      if(summary) summary.textContent = orders.length+" order"+(orders.length === 1 ? "" : "s")+" · history is separate for each service";
+    }
+  }catch(error){
+    target.innerHTML = '<div class="service-empty-state"><span class="service-empty-icon">⚠</span><b>History could not be loaded</b><small>'+escapeHtml(error && error.message || "Try refreshing in a moment.")+'</small></div>';
+  }
+}
+
+function loadActiveServiceHistory(){
+  if(!currentServiceId) return Promise.resolve();
+  return loadServiceHistory(currentServiceId, "serviceHistoryList", null);
+}
+
+function loadOrdersHistory(serviceId){
+  const next = serviceId || currentOrdersServiceId || "telegram-server1";
+  if(!SERVICE_DEFINITIONS[next]) return;
+  currentOrdersServiceId = next;
+  document.querySelectorAll("[data-history-service]").forEach(function(button){
+    button.classList.toggle("active", button.dataset.historyService === next);
+    button.setAttribute("aria-selected", button.dataset.historyService === next ? "true" : "false");
+  });
+  const heading = document.querySelector("#ordersPage .section-title");
+  if(heading) heading.textContent = SERVICE_DEFINITIONS[next].shortTitle+" History";
+  return loadServiceHistory(next, "ordersList", "ordersHistorySummary");
+}
+
+/* ==================================================
    NAVIGATION
 ================================================== */
 
-function openPage(page){
-
-  document.querySelectorAll(
-    ".page"
-  ).forEach(element=>{
-    element.classList.remove(
-      "active"
-    );
-  });
-
-  const target =
-    document.getElementById(
-      page+"Page"
-    );
-
-  if(target){
-
-    target.classList.add(
-      "active"
-    );
+function openPage(page, options){
+  const opts = options || {};
+  if(page === "home" && currentServiceId && !opts.skipHistory){
+    try{
+      if(history.state && history.state.tgaStoreService === currentServiceId){
+        history.back();
+        return;
+      }
+    }catch(e){}
   }
 
-  document.querySelectorAll(
-    ".nav-btn"
-  ).forEach(button=>{
+  if(page !== "service") currentServiceId = "";
+  document.querySelectorAll(".page").forEach(element=>element.classList.remove("active"));
+  const targetId = page === "service" ? "servicePage" : page+"Page";
+  const target = document.getElementById(targetId);
+  if(target) target.classList.add("active");
 
-    button.classList.toggle(
-      "active",
-      button.dataset.page===page
-    );
-
+  const activeNavPage = page === "service" ? "home" : page;
+  document.querySelectorAll(".nav-btn").forEach(button=>{
+    button.classList.toggle("active", button.dataset.page === activeNavPage);
   });
-
   if(typeof window.refreshIcons === "function"){
     try{ window.refreshIcons(document); }catch(e){}
   }
-
-  // Instant jump, not smooth: smooth scrolling while the bottom nav is
-  // position:fixed (and backdrop-filtered) makes the bar glitch/detach on
-  // mobile browsers. An instant jump is what fixed-page apps use anyway.
   window.scrollTo(0,0);
+  if(page !== "service") document.title = "TGA Store — Premium Telegram Accounts, Delivered Instantly";
 
-  if(page==="buy"){
-
-    loadCountries();
-  }
-
-  if(page==="orders"){
-
-    loadDashboardData();
-  }
-
-  if(page==="recharge"){
-
-    initRechargePage();
-  }
-
-  if(page==="home"){
+  if(page === "buy") loadCountries();
+  if(page === "orders") loadOrdersHistory(currentOrdersServiceId);
+  if(page === "recharge") initRechargePage();
+  if(page === "home"){
     loadDashboardData();
     loadCountries();
+    loadServiceOverview();
   }
-  if(page==="settings"){ refreshBotStatus(); }
+  if(page === "service" && currentServiceId === "telegram-server2") renderServiceCountries();
+  if(page === "settings") refreshBotStatus();
 }
+
+window.addEventListener("popstate", function(event){
+  const state = event && event.state;
+  if(state && state.tgaStoreService && SERVICE_DEFINITIONS[state.tgaStoreService]){
+    openService(state.tgaStoreService, { pushHistory:false, tab:state.tgaStoreTab || "browse" });
+    return;
+  }
+  currentServiceId = "";
+  openPage("home", { skipHistory:true });
+});
 
 
 /* ==================================================
@@ -3224,53 +3594,36 @@ function closeModal(id){
 ================================================== */
 
 async function refreshCurrentPage(){
+  const button = document.getElementById("refreshButton");
+  if(!button || button.disabled) return;
 
-  const button =
-    document.getElementById(
-      "refreshButton"
-    );
-
-  if(!button){
-    return;
-  }
-
-  if(button.disabled){
-    return;
-  }
-
-  button.disabled=true;
-
-  button.classList.add(
-    "refreshing"
-  );
+  button.disabled = true;
+  button.classList.add("refreshing");
 
   try{
+    const tasks = [loadDashboardData()];
+    const activeServicePage = document.getElementById("servicePage")?.classList.contains("active");
+    const activeOrdersPage = document.getElementById("ordersPage")?.classList.contains("active");
+    const activeHomePage = document.getElementById("homePage")?.classList.contains("active");
+    const activeBuyPage = document.getElementById("buyPage")?.classList.contains("active");
 
-    /*
-      Refresh dashboard and live stock
-      independently so one API failure
-      doesn't stop the other.
-    */
+    if(activeServicePage && currentServiceId){
+      if(currentServiceId === "telegram-server2") tasks.push(loadCountries(true));
+      if(currentServiceTab === "history") tasks.push(loadServiceHistory(currentServiceId, "serviceHistoryList", null));
+      else tasks.push(loadServiceCatalog(currentServiceId));
+    }else if(activeOrdersPage){
+      tasks.push(loadOrdersHistory(currentOrdersServiceId));
+    }else if(activeHomePage || activeBuyPage){
+      tasks.push(loadCountries(true));
+      if(activeHomePage) tasks.push(loadServiceOverview());
+    }
 
-    await Promise.all([
-      loadDashboardData(),
-      loadCountries()
-    ]);
-
+    await Promise.all(tasks);
   }catch(error){
-
-    console.error(
-      "Refresh:",
-      error
-    );
-
+    console.error("Refresh:", error);
   }finally{
-
-    button.disabled=false;
-
-    button.classList.remove(
-      "refreshing"
-    );
+    button.disabled = false;
+    button.classList.remove("refreshing");
   }
 }
 

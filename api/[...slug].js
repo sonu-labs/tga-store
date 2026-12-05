@@ -34,6 +34,8 @@ const routes = {
   qr_proxy: require("../lib/routes/qr_proxy"),
   recharge: require("../lib/routes/recharge"),
   status: require("../lib/routes/status"),
+  services: require("../lib/routes/services"),
+  service_history: require("../lib/routes/service_history"),
   telegram: require("../lib/routes/telegram"),
   v1: require("../lib/routes/v1"),
 };
