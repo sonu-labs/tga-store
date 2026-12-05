@@ -58,10 +58,19 @@ const COUNTRIES = {
 };
 
 const ORDERS = [
-  { country: "United States", number: "+14155550142", otp: "48213", status: "completed", price: 58, date: "2026-08-19" },
-  { country: "Indonesia", number: "+628115550091", otp: "", status: "waiting", price: 29, date: "2026-08-20" },
-  { country: "Germany", number: "+4915155501", otp: "77120", status: "completed", price: 62, date: "2026-08-20" },
-  { country: "Brazil", number: "+5511955501", otp: "", status: "cancelled", price: 33, date: "2026-08-21" }
+  { id: "preview-s2-1", country: "United States", number: "+14155550142", otp: "48213", status: "completed", can_request_otp: true, price: 58, created_at: "2026-08-19T00:00:00.000Z" },
+  { id: "preview-s2-2", country: "Indonesia", number: "+628115550091", otp: "", status: "waiting", can_request_otp: true, price: 29, created_at: "2026-08-20T00:00:00.000Z" },
+  { id: "preview-s2-3", country: "Germany", number: "+4915155501", otp: "77120", status: "completed", can_request_otp: true, price: 62, created_at: "2026-08-20T00:00:00.000Z" },
+  { id: "preview-s2-4", country: "Brazil", number: "+5511955501", otp: "", status: "cancelled", can_request_otp: false, price: 33, created_at: "2026-08-21T00:00:00.000Z" }
+];
+
+const SERVICE_OVERVIEW = [
+  { id: "telegram-server1", status: "online", enabled: true, configured: true, catalogCount: 9 },
+  { id: "telegram-server2", status: "online", enabled: true, configured: true, catalogCount: 16 },
+  { id: "telegram-server3", status: "online", enabled: true, configured: true, catalogCount: 12 },
+  { id: "whatsapp", status: "online", enabled: true, configured: true, catalogCount: 5 },
+  { id: "all-apps-otp", status: "online", enabled: true, configured: true, catalogCount: 20 },
+  { id: "social-media", status: "online", enabled: true, configured: true, catalogCount: 18 }
 ];
 
 function json(res, code, body) {
@@ -118,6 +127,40 @@ async function api(req, res, url) {
       announcement: { title: "Theme demo", text: "This is the local mock API used for previewing themes." },
       orders: ORDERS
     });
+  }
+
+  if (route === "services") {
+    if (action === "overview") {
+      return json(res, 200, { success: true, services: SERVICE_OVERVIEW });
+    }
+    const service = String(url.searchParams.get("service") || "");
+    const catalogs = {
+      "telegram-server1": { items: [{ name: "India", country_code: "IN", price: 120, stock: 25 }, { name: "United States", country_code: "US", price: 360, stock: 8 }], message: "Preview catalogue. Purchases open in Telegram." },
+      "telegram-server2": { items: [], message: "Server 2 countries and live checkout are shown in the service page." },
+      "telegram-server3": { items: [], message: "Send /s3 to browse Server 3 account listings and filters in Telegram." },
+      whatsapp: { items: [{ name: "India", country_code: "IN", operator: "1", price: 75 }, { name: "United States", country_code: "US", operator: "9", price: 140 }], message: "Preview routes. Live availability is checked in Telegram." },
+      "all-apps-otp": { items: [{ name: "Telegram", routes: 12, price: 85 }, { name: "WhatsApp", routes: 8, price: 72 }, { name: "Instagram", routes: 6, price: 95 }], message: "Preview app routes." },
+      "social-media": { items: [{ name: "Followers", platform_name: "Instagram", price_per_1000: 260, min: 100, max: 10000 }, { name: "Members", platform_name: "Telegram", price_per_1000: 180, min: 100, max: 5000 }], message: "Preview social services." }
+    };
+    const catalog = catalogs[service] || { items: [], message: "No preview catalogue." };
+    const overview = SERVICE_OVERVIEW.find((row) => row.id === service) || null;
+    const payloads = { whatsapp: "s3wa", "social-media": "smm" };
+    const start = payloads[service];
+    const botUrl = "https://t.me/TGAStore1Bot" + (start ? "?start=" + encodeURIComponent(start) : "");
+    return json(res, 200, { success: true, service, ...catalog, overview, bot_url: botUrl });
+  }
+
+  if (route === "service_history") {
+    const service = String(url.searchParams.get("service") || "");
+    const allHistory = {
+      "telegram-server1": [{ id: "preview-s1", country: "India", number: "+919876543210", otp: "48213", status: "completed", price: 120, created_at: new Date().toISOString() }],
+      "telegram-server2": ORDERS,
+      "telegram-server3": [{ id: "preview-s3", country: "United States", number: "+14155550142", otp: "77120", status: "completed", price: 410, created_at: new Date().toISOString() }],
+      whatsapp: [{ id: "preview-wa", country: "India", service: "WhatsApp", number: "+919876543210", otp: "23891", status: "completed", price: 75, created_at: new Date().toISOString() }],
+      "all-apps-otp": [{ id: "preview-allapps", country: "United States", service: "Telegram", number: "+14155550142", otp: "59341", status: "completed", price: 85, created_at: new Date().toISOString() }],
+      "social-media": [{ id: "preview-smm", platform_name: "Instagram", service_name: "Followers", quantity: 1000, link: "https://instagram.com/demo", status: "Pending", price: 260, created_at: new Date().toISOString() }]
+    };
+    return json(res, 200, { success: true, service, orders: allHistory[service] || [] });
   }
 
   if (route === "countries") {

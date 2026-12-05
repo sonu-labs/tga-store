@@ -99,6 +99,24 @@ function boot({ withSession, stale }) {
         window.scrollTo = () => {};
         window.fetch = async (url) => {
           const u = String(url);
+          if (u.includes("/api/services")) {
+            const payload = u.includes("action=overview")
+              ? { success: true, services: [
+                  { id: "telegram-server1", status: "online", enabled: true, configured: true, catalogCount: 2 },
+                  { id: "telegram-server2", status: "online", enabled: true, configured: true, catalogCount: 6 },
+                  { id: "telegram-server3", status: "setup", enabled: false, configured: false, catalogCount: 0 },
+                  { id: "whatsapp", status: "online", enabled: true, configured: true, catalogCount: 1 },
+                  { id: "all-apps-otp", status: "online", enabled: true, configured: true, catalogCount: 4 },
+                  { id: "social-media", status: "online", enabled: true, configured: true, catalogCount: 3 }
+                ] }
+              : { success: true, service: "telegram-server2", items: [], message: "Preview catalogue", overview: null };
+            return jsonBody(payload);
+          }
+          if (u.includes("/api/service_history")) {
+            return jsonBody({ success: true, service: "telegram-server2", orders: [
+              { id: "preview-s2", country: "United States", number: "+14155550142", otp: "48213", status: "completed", can_request_otp: true, price: 58, created_at: "2026-08-19T00:00:00.000Z" }
+            ] });
+          }
           if (stale && u.includes("/api/dashboard")) {
             return { ok: false, status: 401, json: async () => ({ success: false, auth: false, message: "Please login again." }), text: async () => "" };
           }
@@ -158,6 +176,18 @@ function boot({ withSession, stale }) {
   if (!dashVisible) errors.push("saved session did not restore the dashboard");
   if (welcome !== "Demo User") errors.push("welcome name not painted: " + welcome);
   if (!cards) errors.push("home country cards not rendered");
+
+  // ---- 2a. service detail + isolated service history
+  dom.window.openService("telegram-server2");
+  await new Promise((r) => setTimeout(r, 80));
+  const serviceVisible = doc.getElementById("servicePage").classList.contains("active");
+  const serviceTitle = doc.getElementById("servicePageTitle").textContent.trim();
+  if (!serviceVisible) errors.push("service card did not open its own detail page");
+  if (serviceTitle !== "Telegram Server 2") errors.push("wrong service detail title: " + serviceTitle);
+  dom.window.showServiceTab("history");
+  await new Promise((r) => setTimeout(r, 80));
+  const serviceOrders = doc.querySelectorAll("#serviceHistoryList .order-card").length;
+  if (!serviceOrders) errors.push("service history did not load for the selected service");
 
   // ---- 3. expired session → login screen, exactly once
   dom = await boot({ withSession: true, stale: true });
