@@ -35,7 +35,6 @@
 
 <!-- Design polish layer: motion, glass, new tokens -->
 <link rel="stylesheet" href="/ui-v2.css">
-<link rel="stylesheet" href="/services.css">
 
 <!--
   FULL-UI STORE THEMES
@@ -437,7 +436,9 @@
     </div>
 
     <div class="announcement-text">
-      Choose a service below to open its own page. Each service keeps its own order history.
+      Fast and secure account purchasing.
+      Select a country below to view live
+      stock and pricing.
     </div>
 
   </div>
@@ -509,48 +510,6 @@
 
   </div>
 
-  <section class="service-hub" aria-labelledby="serviceHubTitle">
-    <div class="section-head service-hub-head">
-      <div>
-        <div id="serviceHubTitle" class="section-title">Choose a Service</div>
-        <div class="service-hub-subtitle">Tap a card to open its own page and separate history.</div>
-      </div>
-      <span class="service-hub-count">6 services</span>
-    </div>
-
-    <div class="service-grid" id="serviceGrid">
-      <button class="service-card service-card-telegram" type="button" onclick="openService('telegram-server1')">
-        <span class="service-card-icon">✈</span>
-        <span class="service-card-copy"><b>Telegram Server 1</b><small>Main account server</small><em data-service-status="telegram-server1">View service</em></span>
-        <span class="service-card-arrow" aria-hidden="true">›</span>
-      </button>
-      <button class="service-card service-card-blue" type="button" onclick="openService('telegram-server2')">
-        <span class="service-card-icon">✈</span>
-        <span class="service-card-copy"><b>Telegram Server 2</b><small>Virtual number + OTP</small><em data-service-status="telegram-server2">Live countries</em></span>
-        <span class="service-card-arrow" aria-hidden="true">›</span>
-      </button>
-      <button class="service-card service-card-violet" type="button" onclick="openService('telegram-server3')">
-        <span class="service-card-icon">✈</span>
-        <span class="service-card-copy"><b>Telegram Server 3</b><small>Telegram account market</small><em data-service-status="telegram-server3">View service</em></span>
-        <span class="service-card-arrow" aria-hidden="true">›</span>
-      </button>
-      <button class="service-card service-card-green" type="button" onclick="openService('whatsapp')">
-        <span class="service-card-icon">WA</span>
-        <span class="service-card-copy"><b>WhatsApp OTP</b><small>Number rental &amp; code history</small><em data-service-status="whatsapp">View service</em></span>
-        <span class="service-card-arrow" aria-hidden="true">›</span>
-      </button>
-      <button class="service-card service-card-orange" type="button" onclick="openService('all-apps-otp')">
-        <span class="service-card-icon">OTP</span>
-        <span class="service-card-copy"><b>All Apps OTP</b><small>Popular apps and more</small><em data-service-status="all-apps-otp">View service</em></span>
-        <span class="service-card-arrow" aria-hidden="true">›</span>
-      </button>
-      <button class="service-card service-card-pink" type="button" onclick="openService('social-media')">
-        <span class="service-card-icon">↗</span>
-        <span class="service-card-copy"><b>Social Media Services</b><small>Instagram, Telegram &amp; more</small><em data-service-status="social-media">View service</em></span>
-        <span class="service-card-arrow" aria-hidden="true">›</span>
-      </button>
-    </div>
-  </section>
 
   <div class="section-head">
 
@@ -585,66 +544,6 @@
 
 
 <!-- ==================================================
-     SERVICE DETAIL — each card opens this dedicated page
-================================================== -->
-<section id="servicePage" class="page">
-  <button class="service-back-btn" type="button" onclick="openPage('home')">
-    <span aria-hidden="true">←</span> Back to services
-  </button>
-
-  <div class="service-page-hero">
-    <div id="servicePageIcon" class="service-page-icon" aria-hidden="true">✈</div>
-    <div class="service-page-heading">
-      <div class="service-page-eyebrow">TGA STORE · SERVICES</div>
-      <h1 id="servicePageTitle">Service</h1>
-      <p id="servicePageDescription">Choose an option to continue.</p>
-    </div>
-    <span id="servicePageStatus" class="service-status-pill">Checking status</span>
-  </div>
-
-  <div class="service-page-wallet">
-    <div>
-      <span>Wallet balance</span>
-      <strong id="servicePageBalance">—</strong>
-    </div>
-    <button type="button" onclick="openPage('recharge')">Add balance</button>
-  </div>
-
-  <div class="service-tabs" role="tablist" aria-label="Service options">
-    <button type="button" class="service-tab active" id="serviceBrowseTab" role="tab" aria-selected="true" onclick="showServiceTab('browse')">Browse</button>
-    <button type="button" class="service-tab" id="serviceHistoryTab" role="tab" aria-selected="false" onclick="showServiceTab('history')">My History</button>
-  </div>
-
-  <div id="serviceBrowsePanel" class="service-panel">
-    <div class="service-browse-intro">
-      <div>
-        <h2 id="serviceBrowseTitle">Available options</h2>
-        <p id="serviceBrowseNote">Availability and pricing are checked live when possible.</p>
-      </div>
-      <a id="serviceBotLink" class="service-bot-link hidden" href="https://t.me/TGAStore1Bot" target="_blank" rel="noopener">Continue in Telegram <span aria-hidden="true">↗</span></a>
-    </div>
-    <input id="serviceCountrySearch" class="search-box hidden" type="search" autocomplete="off" placeholder="Search countries..." oninput="filterServiceCountries()">
-    <div id="serviceCatalogList" class="service-catalog-list">
-      <div class="service-empty-state"><span class="spinner"></span><b>Loading service…</b><small>Checking catalogue and availability.</small></div>
-    </div>
-  </div>
-
-  <div id="serviceHistoryPanel" class="service-panel hidden">
-    <div class="service-history-toolbar">
-      <div>
-        <h2 id="serviceHistoryTitle">Service History</h2>
-        <p>This list only shows orders for this service.</p>
-      </div>
-      <button class="secondary-btn" type="button" onclick="loadActiveServiceHistory()">↻ Refresh</button>
-    </div>
-    <div id="serviceHistoryList" class="service-history-list">
-      <div class="loading">Open My History to load your orders.</div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ==================================================
      BUY
 ================================================== -->
 
@@ -657,7 +556,7 @@
     class="section-title"
     style="margin-bottom:18px"
   >
-    Telegram Server 2 · Buy Numbers
+    Buy Accounts
   </div>
 
   <input
@@ -785,26 +684,19 @@
   class="page"
 >
 
-  <div class="service-history-page-head">
-    <div>
-      <div class="section-title" style="margin-bottom:6px">Service History</div>
-      <p>Choose a service to see only its own orders.</p>
+  <div
+    class="section-title"
+    style="margin-bottom:18px"
+  >
+    Order History
+  </div>
+
+  <div id="ordersList">
+
+    <div class="loading">
+      Loading orders...
     </div>
-    <button class="secondary-btn" type="button" onclick="loadOrdersHistory()">↻ Refresh</button>
-  </div>
 
-  <div class="history-filter-grid" id="historyServiceFilters" role="tablist" aria-label="Filter order history">
-    <button class="history-filter active" type="button" data-history-service="telegram-server1" onclick="loadOrdersHistory('telegram-server1')">Telegram 1</button>
-    <button class="history-filter" type="button" data-history-service="telegram-server2" onclick="loadOrdersHistory('telegram-server2')">Telegram 2</button>
-    <button class="history-filter" type="button" data-history-service="telegram-server3" onclick="loadOrdersHistory('telegram-server3')">Telegram 3</button>
-    <button class="history-filter" type="button" data-history-service="whatsapp" onclick="loadOrdersHistory('whatsapp')">WhatsApp</button>
-    <button class="history-filter" type="button" data-history-service="all-apps-otp" onclick="loadOrdersHistory('all-apps-otp')">All Apps OTP</button>
-    <button class="history-filter" type="button" data-history-service="social-media" onclick="loadOrdersHistory('social-media')">Social Media</button>
-  </div>
-
-  <div id="ordersHistorySummary" class="orders-history-summary"></div>
-  <div id="ordersList" class="service-history-list">
-    <div class="loading">Choose a service to load its orders.</div>
   </div>
 
 </section>
