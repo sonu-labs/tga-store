@@ -3020,7 +3020,8 @@ const SITE_THEME_LABELS = {
   crystal:"Crystal 3D", console:"Pro Console", hud:"Cyber HUD", ember:"Ember Forge",
   candy:"Candy Pop", nova:"Nova Glow", organic:"Organic", chrome3d:"Liquid Chrome",
   plasma:"Plasma Core", clay:"Claymorphism", abyss:"Deep Abyss",
-  steel:"Industrial", sakura:"Zen Sakura", midnight:"Midnight Pro"
+  steel:"Industrial", sakura:"Zen Sakura", midnight:"Midnight Pro",
+  oneui:"Samsung One UI"
 };
 
 function siteThemeLabel(){
