@@ -2200,6 +2200,351 @@ body[data-theme="midnight"] .nav-btn.active{
 body[data-theme="midnight"] .spinner{border-color:#22305a;border-top-color:#6c8cff}
 body[data-theme="midnight"] .success-icon{border-radius:50%;box-shadow:0 0 44px rgba(108,140,255,.5)}
 
+/* --------------------------------------------------------------------------
+   ONE UI — Samsung-inspired, mobile-first interface
+   Big, friendly titles sit above calm surfaces; key navigation and actions
+   stay in easy reach, with Galaxy-blue accents and gentle motion.
+   -------------------------------------------------------------------------- */
+body[data-theme="oneui"]{
+  color-scheme:light;
+  --bg:#f4f6fa;
+  --surface:#ffffff;
+  --surface2:#f1f3f8;
+  --border:#e5e9f1;
+  --text:#202431;
+  --muted:#727987;
+  --soft:#9aa2b1;
+  --green:#4f73f8;
+  --green-rgb:79,115,248;
+  --red:#df5266;
+  --yellow:#dd9c32;
+  --btn:#4f73f8;
+  --btn-text:#ffffff;
+  --header-bg:rgba(248,249,252,.92);
+  --nav-bg:rgba(255,255,255,.97);
+  --nav-border:#e7eaf1;
+  --nav-active:#edf1ff;
+
+  --t-font:"SamsungOne","Samsung Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --t-display:var(--t-font);
+  --t-head-weight:780;
+  --t-head-letter:-.45px;
+  --t-body-size:15px;
+  --t-radius-lg:26px;
+  --t-radius-md:18px;
+  --t-radius-sm:12px;
+  --t-card-bg:#ffffff;
+  --t-card-bg2:#f1f3f8;
+  --t-card-border:1px solid #e7eaf1;
+  --t-card-shadow:0 8px 24px rgba(31,44,77,.055),0 1px 2px rgba(31,44,77,.04);
+  --t-card-shadow-hover:0 12px 30px rgba(31,44,77,.09),0 0 0 1px rgba(79,115,248,.13);
+  --t-btn-bg:#4f73f8;
+  --t-btn-color:#ffffff;
+  --t-btn-radius:999px;
+  --t-btn-weight:750;
+  --t-btn-shadow:none;
+  --t-btn-shadow-hover:0 7px 18px rgba(79,115,248,.22);
+  --t-btn-hover-y:-1px;
+  --t-btn-press:scale(.98);
+  --t-speed:.22s;
+  --t-ease:cubic-bezier(.2,.8,.2,1);
+  --t-page-anim:tFadeUp;
+  --t-page-dur:.32s;
+  --t-card-anim:tFadeUp;
+  --t-card-dur:.34s;
+  --t-hover-y:-2px;
+  --t-nav-radius:22px;
+  --t-nav-blur:18px;
+  --t-nav-pad:8px;
+  --t-nav-shadow:0 12px 36px rgba(32,44,72,.09);
+  --t-header-h:70px;
+  --t-container:1120px;
+  --t-cols:5;
+  --t-cols-tab:3;
+  --t-cols-mob:2;
+
+  background:
+    radial-gradient(900px 420px at 100% 0%,rgba(79,115,248,.08),transparent 66%),
+    linear-gradient(180deg,#f5f6fa,#f3f5f9);
+}
+
+body[data-theme="oneui"] #loginScreen::before{
+  background:
+    radial-gradient(850px 520px at 5% 0%,rgba(79,115,248,.12),transparent 65%),
+    radial-gradient(760px 520px at 100% 100%,rgba(116,137,248,.08),transparent 62%);
+}
+body[data-theme="oneui"] #loginScreen::after{display:none}
+body[data-theme="oneui"] .login-card{
+  background:rgba(255,255,255,.96);
+  border:1px solid #e7eaf1;
+  border-radius:30px;
+  box-shadow:0 24px 70px rgba(36,51,85,.12);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+}
+body[data-theme="oneui"] .login-card::before{
+  background:linear-gradient(90deg,transparent,rgba(79,115,248,.34),transparent);
+}
+body[data-theme="oneui"] .login-hero h1 em{
+  background:linear-gradient(100deg,#4f73f8,#7869e8,#5282f3);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+body[data-theme="oneui"] .hero-badge{
+  color:#315ea8;
+  background:#eaf3ff;
+  border-color:#d7e8ff;
+  box-shadow:0 6px 18px rgba(63,112,194,.1);
+}
+body[data-theme="oneui"] .login-points li{
+  padding:11px 12px;
+  border:1px solid #e7eaf1;
+  border-radius:16px;
+  background:rgba(255,255,255,.76);
+}
+body[data-theme="oneui"] #tabLogin.active,
+body[data-theme="oneui"] #tabRegister.active{
+  background:#ffffff!important;
+  color:var(--green)!important;
+  box-shadow:0 3px 12px rgba(35,48,78,.09);
+}
+body[data-theme="oneui"] #lmTelegram,
+body[data-theme="oneui"] #lmEmail,
+body[data-theme="oneui"] #lmPhone,
+body[data-theme="oneui"] #rmEmail,
+body[data-theme="oneui"] #rmPhone{
+  background:#ffffff!important;
+  border-color:#e5e9f1!important;
+  color:var(--muted)!important;
+}
+body[data-theme="oneui"] #lmTelegram.active,
+body[data-theme="oneui"] #lmEmail.active,
+body[data-theme="oneui"] #lmPhone.active,
+body[data-theme="oneui"] #rmEmail.active,
+body[data-theme="oneui"] #rmPhone.active{
+  background:#edf1ff!important;
+  border-color:rgba(79,115,248,.38)!important;
+  color:#3f63e6!important;
+}
+body[data-theme="oneui"] .login-btn,
+body[data-theme="oneui"] .primary-btn{
+  background:var(--green);
+  color:#ffffff;
+}
+
+body[data-theme="oneui"] .app-header{
+  background:rgba(255,255,255,.92);
+  border-bottom:1px solid #e8ebf2;
+  box-shadow:0 2px 14px rgba(31,44,77,.035);
+}
+body[data-theme="oneui"] .header-title{letter-spacing:-.35px}
+body[data-theme="oneui"] .header-refresh{
+  background:#f1f3f8;
+  border:0;
+  color:#424b5b;
+}
+body[data-theme="oneui"] .container{padding-top:32px;padding-bottom:32px}
+body[data-theme="oneui"] .welcome-line{
+  color:#7b8290;
+  font-size:14px;
+  font-weight:650;
+}
+body[data-theme="oneui"] .welcome-row{
+  gap:12px;
+  margin-top:5px;
+  margin-bottom:24px;
+}
+body[data-theme="oneui"] .welcome-name{
+  font-size:clamp(34px,5vw,42px);
+  font-weight:800;
+  letter-spacing:-1.1px;
+  line-height:1.08;
+}
+body[data-theme="oneui"] .section-title{
+  font-size:25px;
+  font-weight:780;
+  letter-spacing:-.55px;
+}
+body[data-theme="oneui"] .section-head{margin-bottom:18px}
+body[data-theme="oneui"] .announcement{
+  background:linear-gradient(130deg,#eef2ff,#ffffff 75%);
+  border-color:#e1e7fb;
+}
+body[data-theme="oneui"] .announcement-title .icon,
+body[data-theme="oneui"] .section-title .icon{color:var(--green)}
+
+body[data-theme="oneui"] .balance-card{
+  background:
+    radial-gradient(240px 200px at 100% 0%,rgba(255,255,255,.22),transparent 72%),
+    linear-gradient(135deg,#4d70ee,#6684f6 62%,#7d83ed);
+  border:0;
+  border-radius:28px;
+  box-shadow:0 16px 34px rgba(79,115,248,.2);
+  color:#ffffff;
+  padding:28px;
+}
+body[data-theme="oneui"] .balance-card .balance-label,
+body[data-theme="oneui"] .balance-card .balance-secondary{
+  color:rgba(255,255,255,.78);
+}
+body[data-theme="oneui"] .balance-card .balance-label .icon{color:#ffffff}
+body[data-theme="oneui"] .balance-card .balance-value{color:#ffffff}
+body[data-theme="oneui"] .add-balance{
+  background:#ffffff;
+  color:#4167e9;
+  border:0;
+  box-shadow:0 4px 14px rgba(30,47,112,.12);
+}
+body[data-theme="oneui"] .stat-card{padding:21px}
+body[data-theme="oneui"] .stat-value{font-size:27px;letter-spacing:-.4px}
+
+body[data-theme="oneui"] .country-card{
+  border-color:#e8ebf2;
+  box-shadow:0 5px 18px rgba(31,44,77,.045);
+  padding:22px 16px;
+}
+body[data-theme="oneui"] .country-card:hover{
+  border-color:rgba(79,115,248,.32);
+  box-shadow:0 12px 28px rgba(31,44,77,.08);
+}
+body[data-theme="oneui"] .country-flag .flag-emoji{font-size:32px}
+body[data-theme="oneui"] .stock{
+  display:inline-flex;
+  padding:3px 9px;
+  border-radius:999px;
+  background:rgba(38,164,112,.1);
+  color:#218b64;
+}
+body[data-theme="oneui"] .buy-now{
+  background:#edf1ff;
+  color:#4168eb;
+  box-shadow:none;
+}
+body[data-theme="oneui"] .buy-now:hover:not(:disabled){
+  background:#4f73f8;
+  color:#ffffff;
+}
+
+body[data-theme="oneui"] .settings-list{
+  border-color:#e7eaf1;
+  border-radius:24px;
+  box-shadow:0 6px 22px rgba(31,44,77,.045);
+}
+body[data-theme="oneui"] .setting-item{padding:17px 18px}
+body[data-theme="oneui"] .setting-item:hover{
+  padding-left:18px;
+  background:#f7f8fc;
+}
+body[data-theme="oneui"] .setting-icon{
+  background:#edf1ff;
+  border:0;
+  border-radius:14px;
+  color:#4f70ed;
+}
+body[data-theme="oneui"] .setting-arrow{color:#9aa2b1}
+body[data-theme="oneui"] .field-input,
+body[data-theme="oneui"] .search-box,
+body[data-theme="oneui"] .recharge-input,
+body[data-theme="oneui"] .select{
+  border-color:#e1e5ed;
+  box-shadow:0 2px 8px rgba(31,44,77,.025);
+}
+body[data-theme="oneui"] .field-input:focus,
+body[data-theme="oneui"] .search-box:focus,
+body[data-theme="oneui"] .recharge-input:focus,
+body[data-theme="oneui"] .select:focus{
+  border-color:rgba(79,115,248,.58);
+  box-shadow:0 0 0 3px rgba(79,115,248,.13);
+}
+body[data-theme="oneui"] .modal-overlay{
+  background:rgba(31,39,57,.38);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+body[data-theme="oneui"] .modal{
+  position:relative;
+  border-color:#e7eaf1;
+  border-radius:28px;
+  box-shadow:0 24px 70px rgba(30,43,72,.18);
+}
+body[data-theme="oneui"] .modal-price{background:#f1f3f8}
+body[data-theme="oneui"] .success-icon{
+  border-radius:50%;
+  background:#edf1ff;
+  color:#4f73f8;
+}
+body[data-theme="oneui"] .spinner{border-color:#e4e9f5;border-top-color:#4f73f8}
+
+body[data-theme="oneui"] .bottom-nav{
+  width:min(760px,calc(100% - 32px));
+  background:rgba(255,255,255,.97);
+  border:1px solid #e7eaf1;
+  border-radius:24px;
+  box-shadow:0 14px 40px rgba(32,44,72,.1);
+}
+body[data-theme="oneui"] .nav-btn{
+  min-height:62px;
+  gap:5px;
+  border-radius:18px;
+  color:#828a98;
+  font-size:11px;
+  font-weight:650;
+}
+body[data-theme="oneui"] .nav-btn.active{
+  background:transparent;
+  color:#4168eb;
+  box-shadow:none;
+}
+body[data-theme="oneui"] .nav-btn.active .nav-icon{
+  width:52px;
+  height:28px;
+  border-radius:999px;
+  background:#edf1ff;
+  color:#4168eb;
+  filter:none;
+  text-shadow:none;
+}
+body[data-theme="oneui"] .nav-btn.active .nav-icon .icon{filter:none}
+
+@media(max-width:600px){
+  body[data-theme="oneui"] #dashboardScreen{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  body[data-theme="oneui"] .container{padding:24px 16px}
+  body[data-theme="oneui"] .welcome-name{font-size:34px}
+  body[data-theme="oneui"] .bottom-nav{
+    bottom:0;
+    width:100%;
+    border-left:0;
+    border-right:0;
+    border-bottom:0;
+    border-radius:22px 22px 0 0;
+    padding:7px 8px calc(8px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -5px 24px rgba(32,44,72,.09);
+  }
+  body[data-theme="oneui"] .nav-btn{min-height:58px}
+  body[data-theme="oneui"] .setting-item{padding:15px}
+  body[data-theme="oneui"] .setting-item:hover{padding-left:15px}
+  body[data-theme="oneui"] .modal-overlay{align-items:flex-end;padding:0}
+  body[data-theme="oneui"] .modal{
+    width:100%;
+    max-width:100%;
+    max-height:90vh;
+    border-radius:28px 28px 0 0;
+    padding:28px 22px calc(22px + env(safe-area-inset-bottom,0px));
+  }
+  body[data-theme="oneui"] .modal::before{
+    content:"";
+    position:absolute;
+    top:9px;
+    left:50%;
+    width:38px;
+    height:4px;
+    border-radius:999px;
+    background:#d8dce5;
+    transform:translateX(-50%);
+  }
+}
+
 /* ==========================================================================
    5. SHARED CHROME (works on every theme, including default)
    ========================================================================== */

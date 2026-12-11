@@ -58,7 +58,7 @@ tga-store/
 │   ├── payments.js             # UPI, FamPay, Binance, OxaPay integrations
 │   ├── tglion.js               # TG-Lion API wrapper (country/number/code)
 │   ├── server2.js              # Unified country fetch + profit margin
-│   ├── themes.js               # Store theme catalog (22 full-UI themes) + get/set
+│   ├── themes.js               # Store theme catalog (23 full-UI themes) + get/set
 │   ├── telegramAuth.js         # Telegram WebApp initData verification (HMAC)
 │   └── notify.js               # Telegram sales/admin/buyer notifications
 │
@@ -76,7 +76,7 @@ tga-store/
 │   ├── docs.html               # Standalone API Docs page (served at /docs)
 │   ├── app-extras.js           # Emoji, header menu, /docs redirect, pricing modal
 │   ├── telegram-app.js         # Telegram Mini App auto sign-in (initData → /api/telegram)
-│   ├── theme-ui.css            # Full-UI theme engine (all 22 store themes)
+│   ├── theme-ui.css            # Full-UI theme engine (all 23 store themes)
 │   ├── admin.html              # Admin dashboard (single page app)
 │   └── admin_login.html        # Admin login page
 │
@@ -118,7 +118,7 @@ tga-store/
   function (45s / 15s) **and** at the Cloudflare edge (`worker.js`), so a page
   load no longer waits on the number provider.
 - HTML is ~37 KB: CSS (`app.css`) and JS (`app.js`) are separate, long-cached
-  files; `theme-ui.css` (85 KB) loads without blocking the first paint.
+  files; `theme-ui.css` (~95 KB) loads without blocking the first paint.
 - Images are optimised (logo 520 KB → 30 KB, payment icons ≈60% smaller) and
   everything below the fold is `loading="lazy"`.
 - Country grids render in chunks with `IntersectionObserver`, and dashboard /
@@ -277,7 +277,7 @@ Below it is a **Recent Activity** feed (last 25 logs) — login, buy, OTP, and r
 - Backed by `GET /api/admin?action=api_keys` (joins `api_keys` + `users` + `api_logs` request counts)
 
 #### 🎨 Store Theme
-- 22 selectable themes; each one is a **full UI redesign** of the user store (layout, shapes, fonts, buttons, animations, backgrounds) — see the [Store Themes](#-store-themes-22-full-ui-themes) section
+- 23 selectable themes; each one is a **full UI redesign** of the user store (layout, shapes, fonts, buttons, animations, backgrounds) — see the [Store Themes](#-store-themes-23-full-ui-themes) section
 - Click a card to apply it instantly for every visitor; 👁 **Live preview** opens the store with that theme in a new tab without saving
 - The admin panel itself never changes its look
 
@@ -291,7 +291,7 @@ Below it is a **Recent Activity** feed (last 25 logs) — login, buy, OTP, and r
 
 ---
 
-## 🎨 Store Themes (22 full-UI themes)
+## 🎨 Store Themes (23 full-UI themes)
 
 The admin picks one theme in **Admin → Settings → 🎨 Store Theme** and the whole
 user store rebuilds itself for every visitor. These are **not colour swaps** —
@@ -302,27 +302,28 @@ background effects.
 | # | Theme | What changes |
 |---|---|---|
 | 1 | 🌑 **Default** | Original TGA dark store — rounded cards, floating pill nav |
-| 2 | 💎 **Glass** | Fully transparent frosted UI, heavy blur, drifting light blobs |
-| 3 | 🫧 **Neumorphic** | Borderless puffy cards, soft dual shadows, press-in buttons |
-| 4 | 🧱 **Neo Brutalist** | Zero radius, 3px black borders, offset shadows, snap hovers |
-| 5 | 🖥️ **Terminal** | Monospace console, scanlines, `[ BRACKET ]` buttons, typing caret |
-| 6 | 👾 **Retro Arcade** | Neon grid horizon, pixel edges, blinking labels, chunky press |
-| 7 | 🌈 **Aurora** | Animated mesh gradient, giant soft cards, gradient text, slide pages |
-| 8 | 📒 **Paper** | Ruled notebook texture, dashed borders, tilted taped cards |
-| 9 | 📰 **Editorial** | Magazine serif type, hairline rules, full-width text nav, no shadows |
-| 10 | 📊 **Pro Console** | Dense dashboard, 6-column grid, left side rail nav on desktop |
-| 11 | 🛰️ **Cyber HUD** | Clipped corners, corner ticks, radar sweep, glitch hovers |
-| 12 | 🥂 **Luxe** | Gold hairlines, serif caps, shimmering titles, slow elegant fades |
-| 13 | 🍬 **Candy Pop** | Extra-round cards, spring easing, wiggle hover, bouncy nav |
-| 14 | ◼️ **Swiss** | Strict grid, no radius/shadow, invert-on-hover tiles, huge type |
-| 15 | 🌿 **Organic** | Asymmetric blob radii, earthy palette, gentle sway animation |
-| 16 | 🌴 **Vaporwave** | Chrome sunset, retro grid floor, italic display, glow buttons |
-| 17 | 🟦 **Metro Tiles** | Flat coloured square tiles, 3D tile press, full-width tile nav |
-| 18 | 🧸 **Claymorphism** | Fat 3D clay shapes, inner highlights, squish press |
-| 19 | 🌊 **Deep Abyss** | Rising bubbles, wave glow, floating cards, deep blue depth |
-| 20 | ⚙️ **Industrial** | Brushed metal gradients, rivets, condensed caps, mechanical press |
-| 21 | 🌸 **Zen Sakura** | Falling petals, airy spacing, serif headings, very soft motion |
-| 22 | 🌌 **Midnight Pro** | Gradient hero balance card, indigo glow, modern product feel |
+| 2 | 💎 **Glass** | Frosted translucent surfaces, heavy blur, drifting light blobs |
+| 3 | 🫧 **Neumorphic** | Soft extruded surfaces, dual shadows, press-in buttons |
+| 4 | 🧱 **Neo Brutalist** | Bright blocks, hard edges, offset shadows, snap hovers |
+| 5 | 🔮 **Holo Prism** | Iridescent gradients, floating glass cards, prism glow |
+| 6 | 💜 **Neon Pulse** | Magenta/cyan rim lights, raised cards, pulsing buttons |
+| 7 | 🖤 **Obsidian Glow** | Dark stone surfaces, beveled panels, warm ember highlights |
+| 8 | 📒 **Paper** | Ruled notebook texture, dashed borders, tilted cards |
+| 9 | 💠 **Crystal 3D** | Faceted ice surfaces, icy bloom, 3D lift |
+| 10 | 📊 **Pro Console** | Compact data cards, dense rows, desktop side rail |
+| 11 | 🛰️ **Cyber HUD** | Angular panels, corner ticks, scan and radar effects |
+| 12 | 🔥 **Ember Forge** | Forged plates, molten highlights, warm glow |
+| 13 | 🍬 **Candy Pop** | Pastel surfaces, spring easing, bouncy navigation |
+| 14 | ✨ **Nova Glow** | Cosmic backdrop, violet bloom, floating depth |
+| 15 | 🌿 **Organic** | Asymmetric shapes, earthy palette, gentle motion |
+| 16 | 🪙 **Liquid Chrome** | Reflective metal gradients, specular shine, heavy depth |
+| 17 | ⚡ **Plasma Core** | Cyan-violet energy glow, electric arcs, spark buttons |
+| 18 | 🧸 **Claymorphism** | Chunky soft shapes, inner highlights, squish feedback |
+| 19 | 🌊 **Deep Abyss** | Underwater blues, rising bubbles, drifting cards |
+| 20 | ⚙️ **Industrial** | Brushed metal, rivet details, mechanical buttons |
+| 21 | 🌸 **Zen Sakura** | Airy spacing, falling petals, soft transitions |
+| 22 | 🌌 **Midnight Pro** | Deep-blue product UI, gradient balance card, indigo glow |
+| 23 | 📱 **Samsung One UI** | Large friendly titles, soft rounded panels, Galaxy-blue accents, mobile-first bottom tabs |
 
 **How it works**
 
@@ -534,7 +535,7 @@ Serves `public/` with an in-memory mock API so the entire user flow
 (login → home → buy → recharge → orders → settings) can be clicked through:
 
 - `http://localhost:3000/?preview_theme=glass` — force any theme in one tab
-- `http://localhost:3000/gallery` — all 22 themes rendered live side by side
+- `http://localhost:3000/gallery` — all 23 themes rendered live side by side
 - `http://localhost:3000/admin` — admin panel against the mock API
 - `http://localhost:3000/docs` — API docs page (mock keys + logs, working test area)
 - `http://localhost:3000/?preview_telegram=1` — pretend the page was opened inside
