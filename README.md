@@ -526,7 +526,24 @@ The repo is also wired to **Cloudflare Workers Builds** (the `tgastore` service)
 - `wrangler.json` pins the Worker name `tgastore` and the assets binding.
 - The public site lives at **`tgastore.rulebreaker.cc`** (Workers custom domain). Keep `API_ORIGIN` pointing at the **Vercel origin** — setting it to the Cloudflare URL would make the Worker proxy `/api/*` to itself.
 
-Nothing to configure in Cloudflare beyond the existing Workers Builds connection — on push, `npx wrangler deploy` picks up `wrangler.json` and deploys. If the build ever fails in the dashboard, check that the project build settings have **no custom build command** (or `npx wrangler deploy`). To point the mirror at a different API origin, set a plain (non-secret) variable `API_ORIGIN` in the Worker's settings.
+Nothing to configure in Cloudflare beyond the existing Workers Builds connection — on push, the build's **deploy command** picks up `wrangler.json`. To point the mirror at a different API origin, set a plain (non-secret) variable `API_ORIGIN` in the Worker's settings.
+
+**Deploy command (Workers Builds → Settings → Build → Deploy command)**
+
+| Command | What it does |
+|---|---|
+| `npx wrangler deploy` (or `npm run deploy`) | Publishes to the **production** Worker — this is what updates `tgastore.rulebreaker.cc`. Also works if the field is left empty. |
+| `npx wrangler preview` (or `npm run preview`) | Publishes a **branch Preview** under its own `*.workers.dev`-style Preview URL. Beta; does **not** update the production Worker. |
+
+`wrangler.json` ships an empty `"previews": {}` block so the `wrangler preview` command works too (Wrangler refuses to run it without one):
+
+```
+✘ [ERROR] Your Wrangler configuration is missing a `previews` block to run this command.
+```
+
+Assets, `compatibility_date` and `main` stay at the top level — Previews inherit them; only `vars`/bindings need repeating under `previews` (this Worker has none). Keep that block present even after switching the deploy command back to `wrangler deploy`; `wrangler deploy` ignores it.
+
+If the build fails with a different message, check that the project build settings have **no custom build command** and that the deploy command is one of the two above.
 
 ### Local dev
 ```bash
