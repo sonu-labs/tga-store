@@ -10,6 +10,8 @@
     "wrangler": "^4.158.0"
   },
   "scripts": {
-    "build": "echo \"No build step - worker.js and public/ deploy as-is\""
+    "build": "echo \"No build step - worker.js and public/ deploy as-is\"",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler preview"
   }
 }

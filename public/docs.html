@@ -955,6 +955,16 @@ tbody td.muted{
         <code>apiKey</code> and the action's own parameters.
       </p>
 
+      <div class="hint">
+        <span class="hint-icon"><svg class="icon sm" aria-hidden="true"><use href="/icons.svg#i-bulb"></use></svg></span>
+        <span>
+          <code>action</code> is case-insensitive — <code>getNumber</code>,
+          <code>getnumber</code> and <code>get_number</code> are the same call,
+          and the same goes for <code>getCode</code>. Any other value answers
+          <code>{"status":"error","message":"Unknown action …"}</code>.
+        </span>
+      </div>
+
       <h3>Base URL</h3>
       <div class="code-block wrap-lines">
         <pre id="baseUrlBlock">https://your-store.example/api/v1</pre>
