@@ -340,22 +340,35 @@ async function api(req, res, url) {
   }
 
   if (route === "v1") {
+    // Mirror lib/routes/v1.js: action names are case/separator insensitive.
+    const V1_ACTIONS = {
+      availablecountries: "available_countries",
+      countryinfo: "country_info",
+      getbalance: "get_balance",
+      getnumber: "getNumber",
+      getcode: "getCode",
+    };
+    const v1Action = V1_ACTIONS[String(action).toLowerCase().replace(/[\s._-]+/g, "")] || "";
     const dict = {};
     for (const [code, c] of Object.entries(COUNTRIES)) {
       dict[code] = { name: code, code_Num: "", code, qty: c.qty, price: String(c.price) };
     }
-    if (action === "available_countries") {
+    if (v1Action === "available_countries") {
       return json(res, 200, { status: "ok", countries: dict, total: Object.keys(dict).length });
     }
-    if (action === "country_info") {
+    if (v1Action === "country_info") {
       const code = String(url.searchParams.get("country_code") || "").toUpperCase();
       if (code && dict[code]) return json(res, 200, { status: "ok", ...dict[code] });
       return json(res, 200, { status: "ok", countries: dict, total: Object.keys(dict).length });
     }
-    if (action === "get_balance") return json(res, 200, { status: "ok", balance: "47.20 USD" });
-    if (action === "getNumber") return json(res, 200, { status: "ok", name: "Demo", Number: "+15550000000", price: "0.96", new_balance: "46.24" });
-    if (action === "getCode") return json(res, 200, { status: "ok", Number: "+15550000000", code: "48213", pass: "DemoPass1" });
-    return json(res, 400, { status: "error", message: "Unknown action." });
+    if (v1Action === "get_balance") return json(res, 200, { status: "ok", balance: "47.20 USD" });
+    if (v1Action === "getNumber") return json(res, 200, { status: "ok", name: "Demo", Number: "+15550000000", price: "0.96", new_balance: "46.24" });
+    if (v1Action === "getCode") return json(res, 200, { status: "ok", Number: "+15550000000", code: "48213", pass: "DemoPass1" });
+    return json(res, 400, {
+      status: "error",
+      message:
+        "Unknown action. Use available_countries | country_info | get_balance | getNumber | getCode (case-insensitive)."
+    });
   }
 
   return json(res, 404, { success: false, message: "Mock API: unknown route " + route });

@@ -375,6 +375,14 @@ login screen top corner, the header ⋯ menu, and Settings → API Docs). Every
 
 Example: `GET /api/v1?action=getNumber&apiKey=TGAS2…&country_code=uz`
 
+`action` is matched case- and separator-insensitively (`getNumber`, `getnumber`,
+`Get-Number` and `get_number` are the same action — likewise `getCode`), so
+clients stop tripping over the camelCase/snake_case mix. Anything unrecognised
+returns `{"status":"error","message":"Unknown action …"}` together with the list
+of valid actions.
+
+Regression test: `node dev/v1-actions-test.js` (no MongoDB needed).
+
 **Sales log:** API purchases hit the public sales channel only when the OTP first arrives — the channel's usual rich heading + blockquote style, with **`🌐 Purchased via API`** in place of a price line. Repeated `getCode` polls never repost.
 
 ### Telegram Mini App sign-in
